@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spanish Verb Practice</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-white: #ffffff;
+            --primary-green: #058f27;
+            --primary-green-hover: #047520;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --input-bg: #f3f4f6;
+            --border-light: #e5e7eb;
+            --badge-irregular: #d97706;
+            --btn-disabled: #e5e7eb;
+            --btn-disabled-text: #9ca3af;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        /* --- Header & Stats --- */
+        .header h1 {
+            font-size: 28px;
+            margin: 0 0 4px 0;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: var(--text-muted);
+            margin: 0 0 24px 0;
+            font-size: 14px;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-white);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            flex: 1;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .stat-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .icon-correct { background: #dcfce7; color: #16a34a; }
+        .icon-streak { background: #ffedd5; color: #ea580c; }
+        .icon-accuracy { background: #ecfdf5; color: #059669; }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-val { font-weight: 700; font-size: 16px; line-height: 1.2;}
+        .stat-label { font-size: 11px; color: var(--text-muted); }
+
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            padding: 0 4px;
+        }
+
+        /* --- Main Flashcard --- */
+        .flashcard {
+            background: var(--card-white);
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 24px;
+        }
+
+        .card-top {
+            background-color: var(--primary-green);
+            color: white;
+            padding: 32px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .badge-irregular {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background-color: var(--badge-irregular);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-top h2 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .card-top p {
+            margin: 8px 0 0 0;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .card-bottom {
+            padding: 24px;
+            text-align: center;
+        }
+
+        .tags {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .tag {
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 16px;
+        }
+
+        .pronoun {
+            font-size: 42px;
+            font-weight: 700;
+            margin: 0 0 24px 0;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 18px 20px;
+            font-size: 18px;
+            text-align: center;
+            color: var(--text-main);
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            background: white;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 4px rgba(5, 143, 39, 0.1);
+        }
+
+        /* --- Buttons & Feedback --- */
+        .btn-check {
+            width: 100%;
+            background: var(--btn-disabled);
+            color: var(--btn-disabled-text);
+            border: none;
+            border-radius: 24px;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: not-allowed;
+            transition: all 0.2s ease;
+        }
+
+        .btn-check.active {
+            background: var(--primary-green);
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(5, 143, 39, 0.2);
+        }
+
+        .btn-check.active:active {
+            transform: scale(0.98);
+        }
+
+        .feedback-overlay {
+            margin-top: 16px;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .text-correct { color: var(--primary-green); }
+        .text-incorrect { color: #dc2626; }
+
+        .srs-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .btn-srs {
+            flex: 1;
+            padding: 14px 0;
+            border: none;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: filter 0.2s;
+        }
+        .btn-srs:hover { filter: brightness(0.95); }
+        .btn-hard { background: #fee2e2; color: #b91c1c; }
+        .btn-good { background: #e0f2fe; color: #0369a1; }
+        .btn-easy { background: #dcfce7; color: #15803d; }
+
+        .hidden { display: none !important; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Success screen */
+        .success-screen {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .success-screen h2 { color: var(--primary-green); font-size: 32px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="header">
+            <h1>Practice</h1>
+            <p>Spanish verb conjugation - Indicative</p>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon icon-correct">🏆</div>
+                <div class="stat-info">
+                    <span class="stat-val" id="stat-correct">0</span>
+                    <span class="stat-label">Correct</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-streak">🔥</div>
+                <div class="stat-info">
+                    <span class="stat-val" id="stat-streak">0</span>
+                    <span class="stat-label">Streak</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-accuracy">🎯</div>
+                <div class="stat-info">
+                    <span class="stat-val" id="stat-accuracy">0%</span>
+                    <span class="stat-label">Accuracy</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="meta-info">
+            <span>3 Verbs | 1 tense</span>
+            <span id="stat-total">0 answers</span>
+        </div>
+
+        <div id="success-screen" class="success-screen hidden">
+            <h2>¡Excelente! 🎉</h2>
+            <p>You have finished all your reviews for now. Take a break!</p>
+        </div>
+
+        <div id="flashcard-container">
+            <div class="flashcard">
+                <div class="card-top">
+                    <span id="irregular-badge" class="badge-irregular hidden">Irregular</span>
+                    <h2 id="verb-title">Loading...</h2>
+                    <p id="verb-translation"></p>
+                </div>
+                
+                <div class="card-bottom">
+                    <div class="tags">
+                        <span class="tag">Indicative</span>
+                        <span id="tense-badge" class="tag">Present</span>
+                    </div>
+                    
+                    <div class="pronoun" id="pronoun-target"></div>
+                    
+                    <form id="answer-form">
+                        <div class="input-wrapper">
+                            <input 
+                                type="text" 
+                                id="user-input" 
+                                placeholder="Type the conjugation..." 
+                                autocomplete="off"
+                            >
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <button id="btn-check" class="btn-check" form="answer-form">Check</button>
+
+            <div id="feedback-area" class="feedback-overlay hidden">
+                <div id="feedback-message" class="feedback-text"></div>
+                <div class="srs-buttons">
+                    <button id="btn-hard" class="btn-srs btn-hard">Hard (Again)</button>
+                    <button id="btn-good" class="btn-srs btn-good">Good</button>
+                    <button id="btn-easy" class="btn-srs btn-easy">Easy</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. DATA & SETUP ---
+        const PRONOUNS = ["yo", "tú", "él/ella", "nosotros", "ellos/ellas"];
+
+        // Added 'regular: false' to show the new orange badge
+        const initialVerbs = [
+            {
+                id: "v1", infinitive: "hablar", translation: "to speak", tense: "Present", regular: true,
+                conjugations: { "yo": "hablo", "tú": "hablas", "él/ella": "habla", "nosotros": "hablamos", "ellos/ellas": "hablan" },
+                srs: { repetition: 0, interval: 0, efactor: 2.5, nextReview: Date.now() }
+            },
+            {
+                id: "v2", infinitive: "ser", translation: "to be", tense: "Present", regular: false,
+                conjugations: { "yo": "soy", "tú": "eres", "él/ella": "es", "nosotros": "somos", "ellos/ellas": "son" },
+                srs: { repetition: 0, interval: 0, efactor: 2.5, nextReview: Date.now() }
+            },
+            {
+                id: "v3", infinitive: "vivir", translation: "to live", tense: "Present", regular: true,
+                conjugations: { "yo": "vivo", "tú": "vives", "él/ella": "vive", "nosotros": "vivimos", "ellos/ellas": "viven" },
+                srs: { repetition: 0, interval: 0, efactor: 2.5, nextReview: Date.now() }
+            }
+        ];
+
+        // Load state from local storage
+        let deck = JSON.parse(localStorage.getItem('verbDeck')) || initialVerbs;
+        let stats = JSON.parse(localStorage.getItem('verbStats')) || { correct: 0, streak: 0, total: 0 };
+        
+        let currentCard = null;
+        let currentPronoun = "";
+
+        // --- 2. DOM ELEMENTS ---
+        const ui = {
+            flashcardContainer: document.getElementById('flashcard-container'),
+            successScreen: document.getElementById('success-screen'),
+            verbTitle: document.getElementById('verb-title'),
+            verbTranslation: document.getElementById('verb-translation'),
+            irregularBadge: document.getElementById('irregular-badge'),
+            tenseBadge: document.getElementById('tense-badge'),
+            pronounTarget: document.getElementById('pronoun-target'),
+            userInput: document.getElementById('user-input'),
+            btnCheck: document.getElementById('btn-check'),
+            feedbackArea: document.getElementById('feedback-area'),
+            feedbackMessage: document.getElementById('feedback-message'),
+            form: document.getElementById('answer-form'),
+            // Stats
+            statCorrect: document.getElementById('stat-correct'),
+            statStreak: document.getElementById('stat-streak'),
+            statAccuracy: document.getElementById('stat-accuracy'),
+            statTotal: document.getElementById('stat-total'),
+            // SRS Buttons
+            btnHard: document.getElementById('btn-hard'),
+            btnGood: document.getElementById('btn-good'),
+            btnEasy: document.getElementById('btn-easy')
+        };
+
+        // --- 3. CORE LOGIC ---
+
+        function updateStatsUI() {
+            ui.statCorrect.textContent = stats.correct;
+            ui.statStreak.textContent = stats.streak;
+            ui.statTotal.textContent = `${stats.total} answers`;
+            
+            let accuracy = stats.total === 0 ? 0 : Math.round((stats.correct / stats.total) * 100);
+            ui.statAccuracy.textContent = `${accuracy}%`;
+            
+            localStorage.setItem('verbStats', JSON.stringify(stats));
+        }
+
+        function getDueCard() {
+            updateStatsUI();
+            const now = Date.now();
+            const dueCards = deck.filter(verb => verb.srs.nextReview <= now);
+
+            if (dueCards.length > 0) {
+                // Pick random card from due cards to mix it up
+                currentCard = dueCards[Math.floor(Math.random() * dueCards.length)]; 
+                currentPronoun = PRONOUNS[Math.floor(Math.random() * PRONOUNS.length)];
+                
+                // Update UI Texts
+                ui.verbTitle.textContent = currentCard.infinitive;
+                ui.verbTranslation.textContent = currentCard.translation;
+                ui.pronounTarget.textContent = currentPronoun;
+                ui.tenseBadge.textContent = currentCard.tense;
+                
+                // Toggle Irregular Badge
+                if (!currentCard.regular) {
+                    ui.irregularBadge.classList.remove('hidden');
+                } else {
+                    ui.irregularBadge.classList.add('hidden');
+                }
+                
+                // Reset inputs and buttons
+                ui.userInput.value = "";
+                ui.userInput.disabled = false;
+                ui.btnCheck.classList.remove('hidden');
+                ui.btnCheck.classList.remove('active');
+                ui.btnCheck.textContent = "Check";
+                ui.feedbackArea.classList.add('hidden');
+                
+                ui.flashcardContainer.classList.remove('hidden');
+                ui.successScreen.classList.add('hidden');
+                ui.userInput.focus();
+            } else {
+                ui.flashcardContainer.classList.add('hidden');
+                ui.successScreen.classList.remove('hidden');
+            }
+        }
+
+        function handleInput() {
+            // Activate button only if there's text
+            if (ui.userInput.value.trim().length > 0) {
+                ui.btnCheck.classList.add('active');
+                ui.btnCheck.disabled = false;
+            } else {
+                ui.btnCheck.classList.remove('active');
+                ui.btnCheck.disabled = true;
+            }
+        }
+
+        function handleCheck(e) {
+            e.preventDefault();
+            if (!ui.btnCheck.classList.contains('active')) return;
+            
+            const correctAnswer = currentCard.conjugations[currentPronoun];
+            const isCorrect = ui.userInput.value.trim().toLowerCase() === correctAnswer.toLowerCase();
+            
+            ui.userInput.disabled = true;
+            ui.btnCheck.classList.add('hidden'); // Hide check button
+            ui.feedbackArea.classList.remove('hidden'); // Show SRS buttons
+
+            stats.total += 1;
+
+            if (isCorrect) {
+                stats.correct += 1;
+                stats.streak += 1;
+                ui.feedbackMessage.textContent = "Correct!";
+                ui.feedbackMessage.className = "feedback-text text-correct";
+                ui.userInput.style.borderColor = "#16a34a";
+                ui.userInput.style.color = "#16a34a";
+            } else {
+                stats.streak = 0;
+                ui.feedbackMessage.innerHTML = `Incorrect. The answer is: <strong>${correctAnswer}</strong>`;
+                ui.feedbackMessage.className = "feedback-text text-incorrect";
+                ui.userInput.style.borderColor = "#dc2626";
+                ui.userInput.style.color = "#dc2626";
+            }
+            
+            updateStatsUI();
+        }
+
+        function processSrs(quality) {
+            const verbIndex = deck.findIndex(v => v.id === currentCard.id);
+            let srs = deck[verbIndex].srs;
+
+            if (quality >= 3) {
+                if (srs.repetition === 0) srs.interval = 1;
+                else if (srs.repetition === 1) srs.interval = 6;
+                else srs.interval = Math.round(srs.interval * srs.efactor);
+                srs.repetition += 1;
+            } else {
+                srs.repetition = 0;
+                srs.interval = 1;
+            }
+
+            srs.efactor = Math.max(1.3, srs.efactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)));
+            
+            // To test loop quickly, change 86400000 (1 day) to 5000 (5 seconds)
+            srs.nextReview = Date.now() + (srs.interval * 86400000); 
+
+            deck[verbIndex].srs = srs;
+            localStorage.setItem('verbDeck', JSON.stringify(deck));
+            
+            // Reset input styles
+            ui.userInput.style.borderColor = "transparent";
+            ui.userInput.style.color = "var(--text-main)";
+            
+            getDueCard();
+        }
+
+        // --- 4. EVENT LISTENERS ---
+        ui.userInput.addEventListener('input', handleInput);
+        ui.form.addEventListener('submit', handleCheck);
+        ui.btnHard.addEventListener('click', () => processSrs(0));
+        ui.btnGood.addEventListener('click', () => processSrs(4));
+        ui.btnEasy.addEventListener('click', () => processSrs(5));
+
+        // Start App
+        ui.btnCheck.disabled = true; // Disabled initially
+        getDueCard();
+    </script>
+</body>
+</html>
